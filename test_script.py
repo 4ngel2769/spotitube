@@ -283,3 +283,29 @@ class TestEndToEnd:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v', '--tb=short'])
+
+
+class TestJsRuntimes:
+    def test_name_only(self):
+        assert script.parse_js_runtimes(['node']) == {'node': {}}
+
+    def test_name_with_unix_path(self):
+        assert script.parse_js_runtimes(['node:/usr/bin/node']) == {'node': {'path': '/usr/bin/node'}}
+
+    def test_name_with_windows_path(self):
+        path = r'C:\Program Files\nodejs\node.exe'
+        assert script.parse_js_runtimes([f'node:{path}']) == {'node': {'path': path}}
+
+    def test_multiple_runtimes(self):
+        assert script.parse_js_runtimes(['deno', 'Node:/opt/node']) == {'deno': {}, 'node': {'path': '/opt/node'}}
+
+    def test_empty(self):
+        assert script.parse_js_runtimes([]) == {}
+
+    @patch('script.YoutubeDL')
+    def test_download_passes_js_runtimes_dict(self, mock_ydl, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        script.download_youtube_audio('https://www.youtube.com/watch?v=x', 'Song', 'Artist')
+        opts = mock_ydl.call_args[0][0]
+        assert isinstance(opts['js_runtimes'], dict)
+        assert 'jsruntimes' not in opts
