@@ -32,6 +32,17 @@ def guess_node_runtime():
     return f'node:{node_path}' if node_path else 'node'
 
 
+def parse_js_runtimes(entries):
+    """Convert 'name' / 'name:path' entries into yt-dlp's js_runtimes dict."""
+    runtimes = {}
+    for entry in entries:
+        name, _, path = entry.partition(':')
+        name = name.strip().lower()
+        if name:
+            runtimes[name] = {'path': path.strip()} if path.strip() else {}
+    return runtimes
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description='Download music from Spotify and YouTube using yt-dlp')
     parser.add_argument('-o', '--output-template', dest='output_template',
@@ -420,7 +431,7 @@ def download_youtube_audio(url, track_name, artist_name, subfolder=None, output_
         'ignoreerrors': YTDLP_IGNORE_ERRORS,
         'abort_on_error': not YTDLP_NO_ABORT_ON_ERROR,
         'concurrent_fragments': YTDLP_CONCURRENT_FRAGMENTS,
-        'jsruntimes': YTDLP_JSRUNTIMES,
+        'js_runtimes': parse_js_runtimes(YTDLP_JSRUNTIMES),
         'remote_components': YTDLP_REMOTE_COMPONENTS,
         'convert_thumbnails': YTDLP_CONVERT_THUMBNAILS,
         'embed_thumbnail': YTDLP_EMBED_THUMBNAIL,
